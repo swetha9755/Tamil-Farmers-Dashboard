@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ta">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>AgriMind Guardian — Dashboard</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .sidebar { background: linear-gradient(180deg,#065f46,#047857); min-height:100vh; color:#fff; }
+    .float-mic { position: fixed; right:18px; bottom:20px; z-index:60; }
+    .card-hover:hover{ transform: translateY(-6px); transition: all .18s; }
+  </style>
+</head>
+<body class="bg-emerald-50">
+  <div class="flex">
+    <aside class="sidebar w-72 p-6 hidden md:block">
+      <div class="flex items-center gap-3 mb-6">
+        <img src="images/agrimind_logo.png" width="56" height="56" class="rounded-lg" alt="logo">
+        <div>
+          <h2 class="text-lg font-bold">AgriMind Guardian</h2>
+          <p class="text-sm opacity-90">விவசாயி உதவி • தமிழ்</p>
+        </div>
+      </div>
+      <nav class="space-y-2 text-sm">
+        <a href="#profile" class="block px-3 py-2 rounded hover:bg-emerald-700/40">🏠 முகப்பு</a>
+        <a href="#crop" class="block px-3 py-2 rounded hover:bg-emerald-700/40">🌾 பயிர் விவரங்கள்</a>
+        <a href="#weather" class="block px-3 py-2 rounded hover:bg-emerald-700/40">☁️ வானிலை</a>
+        <a href="#advisory" class="block px-3 py-2 rounded hover:bg-emerald-700/40">🧠 ஆலோசனை</a>
+        <a href="#finance" class="block px-3 py-2 rounded hover:bg-emerald-700/40">💰 நிதி</a>
+      </nav>
+    </aside>
+
+    <main class="flex-1 p-6">
+      <div class="container mx-auto">
+        <!-- topbar -->
+        <div class="flex justify-between items-center mb-6">
+          <div>
+            <h1 id="titleGreeting" class="text-2xl font-bold">வணக்கம், விவசாயி!</h1>
+            <p class="text-sm text-gray-600">AgriMind Guardian — உங்கள் தனிப்பட்ட ஆலோசகர்</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="notifBtn" class="px-3 py-2 rounded bg-white shadow">🔔</button>
+            <button id="logoutBtn" class="px-3 py-2 rounded bg-red-500 text-white">வெளியேறு</button>
+          </div>
+        </div>
+
+        <!-- grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="space-y-4">
+            <div id="profile" class="card card-hover p-4">
+              <h3 class="font-semibold">விவசாயி விவரம்</h3>
+              <div class="mt-3 text-sm text-gray-700 space-y-1">
+                <div class="flex justify-between"><span>பெயர்</span><b id="p_name">—</b></div>
+                <div class="flex justify-between"><span>இடம்</span><span id="p_location">—</span></div>
+                <div class="flex justify-between"><span>நில அளவு</span><span id="p_size">—</span></div>
+                <div class="flex justify-between"><span>தொடர்பு</span><span id="p_contact">—</span></div>
+              </div>
+            </div>
+
+            <div id="cropCard" class="card card-hover p-4">
+              <h3 class="font-semibold">பயிர் தகவல்கள்</h3>
+              <div class="mt-2 text-sm text-gray-700">
+                <div class="flex justify-between"><span>பயிர்</span><span id="c_name">—</span></div>
+                <div class="flex justify-between"><span>விதை</span><span id="c_variety">—</span></div>
+                <div class="flex justify-between"><span>விதைத்த தேதி</span><span id="c_sown">—</span></div>
+                <div class="flex justify-between"><span>எதிர்பார்ப்பு</span><span id="c_yield">—</span></div>
+              </div>
+            </div>
+
+            <div class="card p-4 card-hover">
+              <h3 class="font-semibold">நேரடி எச்சரிக்கை</h3>
+              <div id="pests" class="mt-3 text-sm text-gray-700">இப்போது எச்சரிக்கை இல்லை</div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div id="weather" class="card p-4">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <h3 class="font-semibold">☀️ வானிலை (இப்போது)</h3>
+                    <div class="text-3xl font-bold text-emerald-700" id="temp">--°C</div>
+                    <div class="text-sm text-gray-600 mt-1">ஈரப்பதம்: <b id="w_humidity">--%</b></div>
+                  </div>
+                  <div id="forecast" class="space-y-2"></div>
+                </div>
+              </div>
+
+              <div id="advisory" class="card p-4">
+                <h3 class="font-semibold">🧠 ஆலோசனை (GPT)</h3>
+                <textarea id="farmerQuery" class="w-full p-2 border rounded mt-3" placeholder="உங்கள் கேள்வியை தமிழில் இடவும்"></textarea>
+                <div class="flex gap-2 mt-3">
+                  <button id="micBtn" class="px-3 py-2 rounded bg-emerald-600 text-white">🎤 பேச</button>
+                  <button id="askBtn" class="px-3 py-2 rounded bg-emerald-700 text-white">அனுப்பு</button>
+                  <button id="speakBtn" class="px-3 py-2 rounded bg-white border">🔊 கேள்</button>
+                </div>
+                <div id="advisoryResponse" class="mt-3 p-3 bg-emerald-50 rounded text-sm">பதில் இங்கே வரும்</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="card p-4">
+                <h4 class="font-semibold">📊 Yield vs Last Year</h4>
+                <canvas id="yieldChart" height="100"></canvas>
+              </div>
+              <div class="card p-4">
+                <h4 class="font-semibold">💰 நிதி சுருக்கம்</h4>
+                <div class="mt-3 text-sm">
+                  <div class="flex justify-between"><span>செலவு</span><b id="fin_cost">--</b></div>
+                  <div class="flex justify-between"><span>வருமானம்</span><b id="fin_income">--</b></div>
+                  <div class="flex justify-between"><span>இலாபம்</span><b id="fin_profit">--</b></div>
+                </div>
+              </div>
+              <div class="card p-4">
+                <h4 class="font-semibold">📦 சேமிப்பு</h4>
+                <div class="mt-3 text-sm">
+                  <div>களஞ்சியம்: <b id="storage_space">—</b></div>
+                  <div>சேமிப்பு: <b id="stored_qty">—</b></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <button id="floatMic" class="float-mic bg-emerald-600 text-white p-4 rounded-full shadow-lg">🎙</button>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
